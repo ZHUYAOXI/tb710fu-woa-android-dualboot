@@ -1,0 +1,69 @@
+##
+# TB710FU 中文设置界面
+#
+# 说明：FILE_GUID 故意复用 PcdBootManagerMenuFile 的 UiApp GUID
+# {EE5BC2DC-67F2-4D95-B1D5-F81B2039D11D}，BDS 会把它当作启动菜单执行，
+# 从而不必修改 BdsDxe 的 PCD。
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = Tb710fuMenu
+  FILE_GUID                      = EE5BC2DC-67F2-4D95-B1D5-F81B2039D11D
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = UefiMain
+
+[Sources]
+  Tb710fuMenu.c
+  Tb710fuMenuConfig.c
+  Tb710fuMenuUi.c
+  Tb710fuJump.S
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  tb710fuPkg/tb710fuPkg.dec
+  QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  PrintLib
+  Tb710fuBootSlotLib
+  TimerLib
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiBlockIoProtocolGuid           ## CONSUMES
+  gEfiGraphicsOutputProtocolGuid    ## CONSUMES
+  gEfiSerialIoProtocolGuid          ## CONSUMES
+  gEfiSimpleFileSystemProtocolGuid  ## CONSUMES
+  gTb710fuKeyProtocolGuid           ## CONSUMES
+  gTb710fuTouchProtocolGuid         ## CONSUMES
+  gTb710fuBatteryProtocolGuid       ## CONSUMES
+  gTb710fuPanelPowerProtocolGuid    ## CONSUMES
+  gTb710fuUfsBootLunProtocolGuid    ## CONSUMES
+  gTb710fuUfsLun4ProtocolGuid       ## CONSUMES
+  gTb710fuUfsLun0ProtocolGuid       ## CONSUMES
+  gQcomScmProtocolGuid              ## CONSUMES
+
+[Guids]
+  gEfiFileInfoGuid
+  gFdtTableGuid
+
+[FixedPcd]
+  gTb710fuPkgTokenSpaceGuid.PcdMenuTimeoutSeconds
+  gTb710fuPkgTokenSpaceGuid.PcdUiLanguageChinese
+
+[Depex]
+  TRUE

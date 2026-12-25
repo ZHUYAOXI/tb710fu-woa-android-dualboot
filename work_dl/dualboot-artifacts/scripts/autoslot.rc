@@ -1,0 +1,9 @@
+service autoslot /system/bin/sh /data/local/tmp/autoslot.sh
+    user shell
+    group shell input log adb sdcard_rw sdcard_r ext_data_rw ext_obb_rw net_bt_admin net_bt inet net_bw_stats readproc uhid readtracefs
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start autoslot

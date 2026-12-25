@@ -1,0 +1,27 @@
+# 系统/编辑器缓存
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# 大体积二进制、镜像、密钥（不纳入公开仓库）
+*.7z
+*.zip
+*.tar.gz
+*.img
+*.raw
+*.bin
+*.apk
+*.idsig
+*.exe
+*.dll
+*.elf
+*.melf
+*.fd
+*.pem
+*.pk8
+*.key
+edl_config.json
+
+# 放行自研切换 App 的已签名 APK
+!work_dl/android_switch/out/switchwin-signed.apk

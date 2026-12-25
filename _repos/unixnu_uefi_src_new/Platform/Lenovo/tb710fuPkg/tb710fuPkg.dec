@@ -1,0 +1,142 @@
+##
+# TB710FU UniXNU UEFI 平台包声明
+#
+# 本包为联想 TB710FU（小新 Pad Pro GT / SM8650Q-AB / pineapple）
+# 的 UniXNU 项目 UEFI 固件平台包，接口与 Project-Silicium Mu-Silicium
+# 的 Platforms/<vendor>/<device>Pkg 约定一致。
+#
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = tb710fuPkg
+  PACKAGE_GUID      = C990FC2A-2438-4470-8267-4B76FCBA8EAA
+  PACKAGE_VERSION   = 1.0
+
+################################################################################
+#
+# Include Section
+#
+################################################################################
+
+[Includes]
+  Include
+
+[LibraryClasses]
+  ##  @libraryclass  TB710FU SPMI 仲裁器观测者读传输
+  #   提供 SPMI v7 仲裁器 APID 发现与 PMIC 寄存器只读访问。
+  Tb710fuPmicLib|Include/Library/Tb710fuPmicLib.h
+
+  ##  @libraryclass  TB710FU A/B 槽位读写
+  #   读写 GPT 分区属性中的 SLOT_ACTIVE 位并重算 CRC，提供临时切槽记录。
+  Tb710fuBootSlotLib|Include/Library/Tb710fuBootSlotLib.h
+
+  ##  @libraryclass  TB710FU QUP SPI 主控
+  #   为 NT36532 触控提供最小 SPI 读写传输。
+  Tb710fuSpiLib|Include/Library/Tb710fuSpiLib.h
+
+  ##  @libraryclass  TB710FU GENI I2C 主控
+  #   i2c6 上 AW37504（偏压）与 SY7758（背光）的寄存器读写，FIFO/PIO 模式。
+  Tb710fuI2cLib|Include/Library/Tb710fuI2cLib.h
+
+[Guids]
+  gTb710fuPkgTokenSpaceGuid = { 0x0F1D4F70, 0xB0C3, 0x4538, { 0xB7, 0xFC, 0x65, 0xC6, 0x13, 0xBB, 0x2D, 0x2A } }
+
+  ## 一次性切槽记录变量（用于“临时切槽”自动还原）
+  gTb710fuOneShotSlotVariableGuid = { 0x4C6F2A19, 0x8D57, 0x4C0E, { 0x9B, 0x21, 0x7E, 0x33, 0x5A, 0x48, 0xF2, 0x10 } }
+
+  ## 内置 Novatek NT36532 触控固件 FV FREEFORM 文件 GUID
+  gTb710fuTouchFirmwareFileGuid = { 0x6F2A8B41, 0x9C3D, 0x4E17, { 0xA8, 0x52, 0x1D, 0x74, 0x9E, 0x3C, 0xB0, 0x53 } }
+
+[Protocols]
+  ## 电池信息协议（电量、电压、温度）
+  gTb710fuBatteryProtocolGuid = { 0xBFF82184, 0xEBCB, 0x47E8, { 0xA5, 0x28, 0xD0, 0xA4, 0xC6, 0x5B, 0xB4, 0xE9 } }
+
+  ## 充电状态协议（适配器、充电中、满电）
+  gTb710fuChargerProtocolGuid = { 0x239D16E5, 0xAABB, 0x4838, { 0x87, 0x06, 0x3B, 0xF4, 0x06, 0xCE, 0x01, 0x1A } }
+
+  ## 触控设备协议（供菜单与自有界面读取坐标）
+  gTb710fuTouchProtocolGuid = { 0xF255631C, 0x43F1, 0x41DF, { 0xBB, 0xF4, 0x87, 0x30, 0x06, 0x0A, 0xCF, 0xD1 } }
+
+  ## 面板电源/背光协议（AW37504 偏压 + SY7758 背光）
+  gTb710fuPanelPowerProtocolGuid = { 0x2F5C8A13, 0x7B4D, 0x4E62, { 0x9A, 0xC1, 0x3D, 0x58, 0x6E, 0x0B, 0x74, 0x22 } }
+
+  ## 物理按键协议（菜单直接轮询，不依赖 ConSplitter）
+  gTb710fuKeyProtocolGuid = { 0xEFCE7BDE, 0xD696, 0x493A, { 0x95, 0x12, 0x0F, 0xC1, 0xA0, 0xC7, 0x91, 0x11 } }
+
+  ## 专用 UFS LUN4 BlockIo 协议（仅供 A/B 切槽使用，避免 PartitionDxe/FatDxe 扫描全部安卓分区）
+  gTb710fuUfsLun4ProtocolGuid = { 0x6B41D2E9, 0x9F14, 0x4C32, { 0xA8, 0x25, 0x71, 0x0F, 0x4E, 0xB3, 0x92, 0x04 } }
+
+  ## 专用 UFS LUN0 BlockIo 协议（仅供 misc BCB 读写使用，避免 PartitionDxe/FatDxe 扫描全部用户分区）
+  gTb710fuUfsLun0ProtocolGuid = { 0x8E3A5C14, 0x2D7B, 0x4A91, { 0x91, 0x6F, 0x3C, 0x42, 0x5A, 0x88, 0xD1, 0x00 } }
+
+  ## UFS bBootLunEn（Attribute 0x00）读写协议，用于在切 A/B 槽时同步切换 UFS Boot LUN 1/2
+  gTb710fuUfsBootLunProtocolGuid = { 0x9A3C7E12, 0x4B85, 0x4D61, { 0xB2, 0x09, 0x71, 0x0F, 0x66, 0xA1, 0xC4, 0x08 } }
+
+[PcdsFixedAtBuild]
+  ## 外形尺寸与面板
+  gTb710fuPkgTokenSpaceGuid.PcdPanelWidth|3200|UINT32|0x00000001
+  gTb710fuPkgTokenSpaceGuid.PcdPanelHeight|2000|UINT32|0x00000002
+  gTb710fuPkgTokenSpaceGuid.PcdPanelStridePixels|3200|UINT32|0x00000003
+  gTb710fuPkgTokenSpaceGuid.PcdPanelColorDepth|32|UINT32|0x00000004
+
+  ## 界面语言（1 = 简体中文，0 = 英文）
+  gTb710fuPkgTokenSpaceGuid.PcdUiLanguageChinese|1|UINT8|0x00000005
+
+  ## 开机进菜单的超时秒数（0 = 一直等待）
+  gTb710fuPkgTokenSpaceGuid.PcdMenuTimeoutSeconds|10|UINT16|0x00000007
+
+  ## SPMI 仲裁器
+  gTb710fuPkgTokenSpaceGuid.PcdSpmiArbiterCoreBase|0x0C400000|UINT64|0x00000010
+  gTb710fuPkgTokenSpaceGuid.PcdSpmiArbiterObsBase|0x0C440000|UINT64|0x00000011
+  gTb710fuPkgTokenSpaceGuid.PcdSpmiOwnershipWindowBase|0x0C42D000|UINT64|0x00000012
+  gTb710fuPkgTokenSpaceGuid.PcdSpmiChannelsBase|0x0C500000|UINT64|0x0000001C
+  gTb710fuPkgTokenSpaceGuid.PcdAdc5Base|0x9000|UINT16|0x0000001D
+  gTb710fuPkgTokenSpaceGuid.PcdAdc5Sid|0|UINT8|0x0000001E
+  gTb710fuPkgTokenSpaceGuid.PcdSpmiExecutionEnvironment|0|UINT8|0x00000013
+
+  ## 电源键 / 音量键的 PMIC 位置
+  gTb710fuPkgTokenSpaceGuid.PcdPmk8550PonSid|0|UINT8|0x00000014
+  gTb710fuPkgTokenSpaceGuid.PcdPmk8550PonPeripheral|0x1310|UINT16|0x00000015
+  gTb710fuPkgTokenSpaceGuid.PcdPm8550GpioSid|1|UINT8|0x00000016
+  gTb710fuPkgTokenSpaceGuid.PcdPm8550VolumeUpPeripheral|0x8D10|UINT16|0x00000017
+
+  ## 电池 / 充电（SPMI PMIC 充电器块，需实机标定后确认）
+  gTb710fuPkgTokenSpaceGuid.PcdPmicChargerSid|7|UINT8|0x00000020
+  gTb710fuPkgTokenSpaceGuid.PcdPmicChargerPeripheralBase|0x1000|UINT16|0x00000021
+  gTb710fuPkgTokenSpaceGuid.PcdBatteryCapacityLowMv|3400|UINT16|0x00000022
+  gTb710fuPkgTokenSpaceGuid.PcdBatteryCapacityHighMv|4350|UINT16|0x00000023
+
+  ## 面板偏压 / 背光（i2c6，基址来自 sm8650.dtsi 的 i2c@a98000）
+  gTb710fuPkgTokenSpaceGuid.PcdI2c6Base|0x00A98000|UINT32|0x00000018
+  gTb710fuPkgTokenSpaceGuid.PcdPanelBiasI2cAddr|0x3E|UINT8|0x00000019
+  gTb710fuPkgTokenSpaceGuid.PcdPanelBacklightI2cAddr|0x2E|UINT8|0x0000001A
+  gTb710fuPkgTokenSpaceGuid.PcdTlmmBase|0x0F100000|UINT32|0x0000001B
+
+  ## UFS 主机控制器
+  gTb710fuPkgTokenSpaceGuid.PcdUfsHostControllerBase|0x01D84000|UINT64|0x00000030
+  gTb710fuPkgTokenSpaceGuid.PcdUfsHostControllerSize|0x3000|UINT32|0x00000031
+  gTb710fuPkgTokenSpaceGuid.PcdUfsPhyBase|0x01D80000|UINT64|0x00000032
+  gTb710fuPkgTokenSpaceGuid.PcdUfsSmmuStreamId|0x60|UINT32|0x00000033
+  gTb710fuPkgTokenSpaceGuid.PcdUfsEnableSelfInit|1|UINT8|0x00000034
+
+  ## UFS 写入开关：1 = 允许 GPT 属性写回（带写后回读校验），0 = 只读
+  ## 首次实机验证时建议先设 0，确认读路径无误后再打开。
+  gTb710fuPkgTokenSpaceGuid.PcdUfsAllowWrite|1|UINT8|0x00000035
+
+  ## USB DWC3
+  gTb710fuPkgTokenSpaceGuid.PcdDwc3Base|0x0A600000|UINT64|0x00000040
+  gTb710fuPkgTokenSpaceGuid.PcdDwc3Size|0x00200000|UINT32|0x00000041
+  gTb710fuPkgTokenSpaceGuid.PcdUsbSmmuStreamId|0x40|UINT32|0x00000042
+  gTb710fuPkgTokenSpaceGuid.PcdUsbCdcVendorId|0x1209|UINT16|0x00000043
+  gTb710fuPkgTokenSpaceGuid.PcdUsbCdcProductId|0x0001|UINT16|0x00000044
+  gTb710fuPkgTokenSpaceGuid.PcdUsbCdcEnable|1|UINT8|0x00000045
+
+  ## 触控（NT36532 / SPI4）
+  gTb710fuPkgTokenSpaceGuid.PcdTouchSpiBase|0x00A90000|UINT64|0x00000050
+  gTb710fuPkgTokenSpaceGuid.PcdTouchSpiSize|0x00001000|UINT32|0x00000051
+  gTb710fuPkgTokenSpaceGuid.PcdTouchIrqGpio|162|UINT16|0x00000052
+  gTb710fuPkgTokenSpaceGuid.PcdTouchSpiFrequencyHz|9600000|UINT32|0x00000053
+  gTb710fuPkgTokenSpaceGuid.PcdTouchMaxX|3200|UINT32|0x00000054
+  gTb710fuPkgTokenSpaceGuid.PcdTouchMaxY|2000|UINT32|0x00000055
